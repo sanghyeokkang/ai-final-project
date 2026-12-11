@@ -63,6 +63,14 @@ def 묶기(남김):
     return 결과
 
 
+def CSV로_저장하기(합계, 저장_경로):
+    """분류별 합계를 CSV 파일로 저장한다."""
+    with open(저장_경로, mode="w", encoding="utf-8-sig", newline="") as 파일:
+        기록기 = csv.writer(파일)
+        기록기.writerow(["분류", "합계"])
+        기록기.writerows(sorted(합계.items(), key=lambda 항목: -항목[1]))
+
+
 def 표_찍기(제목, 표, 단위=""):
     """분류별 통계 하나를 큰 값부터 표 형태로 출력한다."""
     print()
@@ -87,6 +95,11 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: %.1f %s" % (전체합 / 전체건수, 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
+
+    CSV로_저장하기(
+        {분류: 통계[0] for 분류, 통계 in 묶인값.items()},
+        "분류별_합계.csv",
+    )
 
 
 def main():
