@@ -50,47 +50,44 @@ def 정제(행들, 설정):
     return 남김, 버림
 
 
+def 묶기(남김):
+    """분류별 [합계, 건수, 최댓값]을 한 번 순회해 구한다."""
+    결과 = {}
+    for 날짜, 분류, 값 in 남김:
+        if 분류 not in 결과:
+            결과[분류] = [0, 0, 값]
+        결과[분류][0] += 값
+        결과[분류][1] += 1
+        if 값 > 결과[분류][2]:
+            결과[분류][2] = 값
+    return 결과
+
+
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
+    묶인값 = 묶기(남김)
 
     print()
     print("[분류별 합계]")
-    합계 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 합계:
-            합계[분류] = 0
-        합계[분류] = 합계[분류] + 값
-    for 분류 in sorted(합계, key=lambda k: -합계[k]):
-        print("  %-12s %10s %s" % (분류, format(합계[분류], ","), 단위))
+    for 분류 in sorted(묶인값, key=lambda k: -묶인값[k][0]):
+        print("  %-12s %10s %s" % (분류, format(묶인값[분류][0], ","), 단위))
 
     print()
     print("[분류별 건수]")
-    건수 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 건수:
-            건수[분류] = 0
-        건수[분류] = 건수[분류] + 1
-    for 분류 in sorted(건수, key=lambda k: -건수[k]):
-        print("  %-12s %10s 건" % (분류, format(건수[분류], ",")))
+    for 분류 in sorted(묶인값, key=lambda k: -묶인값[k][1]):
+        print("  %-12s %10s 건" % (분류, format(묶인값[분류][1], ",")))
 
     print()
     print("[분류별 최댓값]")
-    최대 = {}
-    for 날짜, 분류, 값 in 남김:
-        if 분류 not in 최대:
-            최대[분류] = 값
-        if 값 > 최대[분류]:
-            최대[분류] = 값
-    for 분류 in sorted(최대, key=lambda k: -최대[k]):
-        print("  %-12s %10s %s" % (분류, format(최대[분류], ","), 단위))
+    for 분류 in sorted(묶인값, key=lambda k: -묶인값[k][2]):
+        print("  %-12s %10s %s" % (분류, format(묶인값[분류][2], ","), 단위))
 
     print()
-    if len(남김) > 0:
-        전체합 = 0
-        for 날짜, 분류, 값 in 남김:
-            전체합 = 전체합 + 값
-        print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
+    전체건수 = sum(통계[1] for 통계 in 묶인값.values())
+    if 전체건수 > 0:
+        전체합 = sum(통계[0] for 통계 in 묶인값.values())
+        print("전체 평균: %.1f %s" % (전체합 / 전체건수, 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
 
