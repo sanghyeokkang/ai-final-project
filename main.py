@@ -9,7 +9,6 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
-import warnings
 
 import config
 
@@ -72,60 +71,6 @@ def CSV로_저장하기(합계, 저장_경로):
         기록기.writerows(sorted(합계.items(), key=lambda 항목: -항목[1]))
 
 
-def 그래프_저장하기(합계, 저장_경로):
-    """분류별 합계를 막대그래프로 PNG 파일에 저장한다."""
-    if not 합계:
-        return False
-
-    try:
-        import matplotlib
-
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        from matplotlib import font_manager
-    except ImportError:
-        warnings.warn(
-            "matplotlib이 없어 그래프 저장을 건너뜁니다.",
-            RuntimeWarning,
-            stacklevel=2,
-        )
-        return False
-
-    설치된_글꼴 = {글꼴.name for 글꼴 in font_manager.fontManager.ttflist}
-    한글_글꼴 = next(
-        (
-            글꼴
-            for 글꼴 in ("Malgun Gothic", "NanumGothic", "AppleGothic")
-            if 글꼴 in 설치된_글꼴
-        ),
-        None,
-    )
-    if 한글_글꼴:
-        plt.rcParams["font.family"] = 한글_글꼴
-    else:
-        warnings.warn(
-            "사용 가능한 한글 글꼴을 찾지 못했습니다.",
-            RuntimeWarning,
-            stacklevel=2,
-        )
-    plt.rcParams["axes.unicode_minus"] = False
-
-    항목들 = sorted(합계.items(), key=lambda 항목: -항목[1])
-    분류들, 금액들 = zip(*항목들)
-    그림, 축 = plt.subplots()
-    축.bar(분류들, 금액들)
-    축.set_title("분류별 합계")
-    축.set_xlabel("분류")
-    축.set_ylabel("합계")
-    plt.setp(축.get_xticklabels(), rotation=45, ha="right")
-    그림.tight_layout()
-    try:
-        그림.savefig(저장_경로, bbox_inches="tight")
-    finally:
-        plt.close(그림)
-    return True
-
-
 def 표_찍기(제목, 표, 단위=""):
     """분류별 통계 하나를 큰 값부터 표 형태로 출력한다."""
     print()
@@ -154,10 +99,6 @@ def 분석하고_출력하기(남김, 설정):
     CSV로_저장하기(
         {분류: 통계[0] for 분류, 통계 in 묶인값.items()},
         "분류별_합계.csv",
-    )
-    그래프_저장하기(
-        {분류: 통계[0] for 분류, 통계 in 묶인값.items()},
-        "분류별_합계.png",
     )
 
 
